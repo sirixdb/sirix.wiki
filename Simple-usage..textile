@@ -6,55 +6,56 @@ final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabas
 Database.createDatabase(config);
 
 // Open the database.
-final IDatabase database = Database.openDatabase(pDatabase);
+try (final IDatabase database = Database.openDatabase(pDatabase);) {
 
-// Create a first resource without text-value compression and without any incremental indexes.
-database.createResource(new ResourceConfiguration.Builder("shredded", config).setIndexes(EnumSet.of(EIndexes.NONE)).useCompression(false).build());
+  // Create a first resource without text-value compression and without any incremental indexes.
+  database.createResource(new ResourceConfiguration.Builder("shredded", config).setIndexes(EnumSet.of(EIndexes.NONE)).useCompression(false).build());
 
-// Open a new session on the created resource.
-final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
-try (final ISession session = database.getSession(sessionConfig);) {
-  // Open only write transaction on the resource.
-  try (final INodeWriteTrx wtx = session.beginNodeWriteTrx();) {
-    // Import an XML document.
-    wtx.insertSubtree(XMLShredder.createFileReader(pXML), EInsert.ASFIRSTCHILD);
+  // Open a new session on the created resource.
+  final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
+  try (final ISession session = database.getSession(sessionConfig);) {
+    // Open only write transaction on the resource (transaction provides a cursor for navigation
+    // through moveToX-methods).
+    try (final INodeWriteTrx wtx = session.beginNodeWriteTrx();) {
+      // Import an XML document.
+      wtx.insertSubtree(XMLShredder.createFileReader(pXML), EInsert.ASFIRSTCHILD);
 
-    // Commit and persist the changes.
-    wtx.commit();
+      // Commit and persist the changes.
+      wtx.commit();
 
-    // Transaction handle can be reused.
-    wtx.moveToDocumentRoot();
+      // Transaction handle can be reused.
+      wtx.moveToDocumentRoot();
 
-    // Executes a modification visitor for each descendant node.
-    for (final IAxis axis =
-      new DescendantAxis.Builder(wtx).includeSelf().visitor(
-        Optional.<IVisitor> of(new ModificationVisitor(wtx, wtx.getNode()
-          .getNodeKey()))).build(); axis.hasNext();) {
-      axis.next();
-    }
+      // Executes a modification visitor for each descendant node.
+      for (final IAxis axis =
+        new DescendantAxis.Builder(wtx).includeSelf().visitor(
+          Optional.<IVisitor> of(new ModificationVisitor(wtx, wtx.getNode()
+            .getNodeKey()))).build(); axis.hasNext();) {
+        axis.next();
+      }
 
-    // Commit second version.
-    wtx.commit();
+      // Commit second version.
+      wtx.commit();
 
-    // Begin a reading transaction concurrently to the write-transaction.
-    try (final INodeReadTrx rtx = session.beginNodeReadTrx(0);) {
-      // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
-      rtx.moveToFirstChild();
-      rtx.moveToFirstChild();
-      rtx.moveToRightSibling();
-
-      // Can be tested before.
-      if (rtx.getStructuralNode().hasRightSibling()) {
+      // Begin a reading transaction concurrently to the write-transaction.
+      try (final INodeReadTrx rtx = session.beginNodeReadTrx(0);) {
+        // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
+        rtx.moveToFirstChild();
+        rtx.moveToFirstChild();
         rtx.moveToRightSibling();
-      }
 
-      /* 
-       * Or simply. (API change? Returning the transaction instance itself to allow
-       * rtx.moveTo(5).moveToRightSibling().moveToFirstChild()?
-       */
-      if (rtx.moveToRightSibling()) {
-        // Do something.
-      }
+        // Can be tested before.
+        if (rtx.getStructuralNode().hasRightSibling()) {
+          rtx.moveToRightSibling();
+        }
+
+        /* 
+         * Or simply. (API change? Returning the transaction instance itself to allow
+         * rtx.moveTo(5).moveToRightSibling().moveToFirstChild()?
+         */
+        if (rtx.moveToRightSibling()) {
+          // Do something.
+        }
 
       // Instead a visitor is useable!
       switch (rtx.getNode().getKind()) {
