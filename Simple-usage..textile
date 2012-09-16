@@ -78,8 +78,12 @@ try (final ISession session = database.getSession(sessionConfig);) {
         
         Logger.info(element.getDescendantCount());
         Logger.info(element.getChildCount());
-        // Hash of a node, build bottom up for all nodes (depends on descendant hashes, however only
-        // ancestor nodes are updated during a normal edit-operation. During bulk inserts with insertSubtree(...) the hashes are generated during a postorder-traversal, just like the descendant-count of each structural node.
+        /* 
+         * Hash of a node, build bottom up for all nodes (depends on descendant hashes, however only
+         * ancestor nodes are updated during a normal edit-operation. During bulk inserts with 
+         * insertSubtree(...) the hashes are generated during a postorder-traversal, just like the 
+         * descendant-count of each structural node.
+         */
         Logger.info(element.getHash());
         break;
       case TEXT:
