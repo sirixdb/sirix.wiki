@@ -1,0 +1,94 @@
+<pre><code>
+// Create database configuration.`
+final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabase));
+
+// Create a new lightweight database structure.
+Database.createDatabase(config);
+
+// Open the database.
+final IDatabase database = Database.openDatabase(pDatabase);
+
+// Create a first resource without text-value compression and without any incremental indexes.
+database.createResource(new ResourceConfiguration.Builder("shredded", config).setIndexes(EnumSet.of(EIndexes.NONE)).useCompression(false).build());
+
+// Open a new session on the created resource.
+final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
+try (final ISession session = database.getSession(sessionConfig);) {
+  // Open only write transaction on the resource.
+  try (final INodeWriteTrx wtx = session.beginNodeWriteTrx();) {
+    // Import an XML document.
+    wtx.insertSubtree(XMLShredder.createFileReader(pXML), EInsert.ASFIRSTCHILD);
+
+    // Commit and persist the changes.
+    wtx.commit();
+
+    // Transaction handle can be reused.
+    wtx.moveToDocumentRoot();
+
+    // Executes a modification visitor for each descendant node.
+    for (final IAxis axis =
+      new DescendantAxis.Builder(wtx).includeSelf().visitor(
+        Optional.<IVisitor> of(new ModificationVisitor(wtx, wtx.getNode()
+          .getNodeKey()))).build(); axis.hasNext();) {
+      axis.next();
+    }
+
+    // Commit second version.
+    wtx.commit();
+
+    // Begin a reading transaction concurrently to the write-transaction.
+    try (final INodeReadTrx rtx = session.beginNodeReadTrx(0);) {
+      // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
+      rtx.moveToFirstChild();
+      rtx.moveToFirstChild();
+      rtx.moveToRightSibling();
+
+      // Can be tested before.
+      if (rtx.getStructuralNode().hasRightSibling()) {
+        rtx.moveToRightSibling();
+      }
+
+      /* 
+       * Or simply. (API change? Returning the transaction instance itself to allow
+       * rtx.moveTo(5).moveToRightSibling().moveToFirstChild()?
+       */
+      if (rtx.moveToRightSibling()) {
+        // Do something.
+      }
+
+      // Instead a visitor is useable!
+      switch (rtx.getNode().getKind()) {
+      case ELEMENT:
+        final ElementNode element = (ElementNode) rtx.getNode();
+        for (int i = 0, nspCount = element.getNamespaceCount(); i < nspCount; i++) {
+          rtx.moveToNamespace(i);
+          Logger.info(rtx.getQNameOfCurrentNode());
+          rtx.moveToParent();
+        }
+
+        for (int i = 0, attrCount = element.getAttributeCount(); i < attrCount; i++) {
+          rtx.moveToAttribute(i);
+          Logger.info(rtx.getQNameOfCurrentNode());
+          rtx.moveToParent();
+        }
+
+        // Move to the specified attribute by name.
+        rtx.moveToAttributeByName(new QName("foobar"));
+        rtx.moveToParent();
+        
+        Logger.info(element.getDescendantCount());
+        Logger.info(element.getChildCount());
+        // Hash of a node, build bottom up for all nodes (depends on descendant hashes, however only
+        // ancestor nodes are updated during a normal edit-operation. During bulk inserts with insertSubtree(...) the hashes are generated during a postorder-traversal, just like the descendant-count of each structural node.
+        Logger.info(element.getHash());
+        break;
+      case TEXT:
+        Logger.info(rtx.getValueOfCurrentNode());
+        break;
+      default:
+        throw new IllegalStateException("Node kind not known!");
+    }
+  }
+</code></pre>
+
+ 
