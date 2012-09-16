@@ -94,6 +94,18 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
         throw new IllegalStateException("Node kind not known!");
     }
   }
+...
+
+// Old Sirix resource to update.
+final File resOldRev = new File(args[0]);
+
+// XML document which should be imported as the new revision.
+final File resNewRev = new File(args[1]);
+
+// Determine and import differences between the sirix resource and the
+// provided XML document.
+final FMSEImport fmse = new FMSEImport();
+fmse.dataImport(resOldRev, resNewRev);
 </code></pre>
 
  
