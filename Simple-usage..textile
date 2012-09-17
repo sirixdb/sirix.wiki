@@ -106,6 +106,14 @@ final File resNewRev = new File(args[1]);
 // provided XML document.
 final FMSEImport fmse = new FMSEImport();
 fmse.dataImport(resOldRev, resNewRev);
+
+...
+
+// Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
+wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
+
+// Copy subtree of the node the read-transaction is located at as a new right sibling.
+wtx.copyAsRightSibling(rtx);
 </code></pre>
 
  
