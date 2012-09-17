@@ -113,7 +113,7 @@ fmse.dataImport(resOldRev, resNewRev);
 wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
-wtx.copyAsRightSibling(rtx);
+wtx.copySubtreeAsRightSibling(rtx);
 </code></pre>
 
  
