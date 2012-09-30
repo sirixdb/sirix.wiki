@@ -1,3 +1,5 @@
+Some API examples:
+
 <pre><code>
 // Create database configuration.`
 final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabase));
@@ -50,14 +52,13 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
         }
 
         /* 
-         * Or simply. (API change? Returning the transaction instance itself to allow
-         * rtx.moveTo(5).moveToRightSibling().moveToFirstChild()?
+         * Or simply. If hasMoved() returns false, the transaction isn't moved.
          */
-        if (rtx.moveToRightSibling()) {
+        if (rtx.moveToRightSibling().hasMoved()) {
           // Do something.
         }
 
-      // Instead a visitor is useable!
+      // Instead of the following, a visitor is useable!
       switch (rtx.getNode().getKind()) {
       case ELEMENT:
         final ElementNode element = (ElementNode) rtx.getNode();
@@ -94,8 +95,11 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
         throw new IllegalStateException("Node kind not known!");
     }
   }
-...
+</code></pre>
 
+To update a resource with algorithmically found differences between two treestructures, use something like the following:
+
+<pre><code>
 // Old Sirix resource to update.
 final File resOldRev = new File(args[0]);
 
@@ -106,14 +110,23 @@ final File resNewRev = new File(args[1]);
 // provided XML document.
 final FMSEImport fmse = new FMSEImport();
 fmse.dataImport(resOldRev, resNewRev);
+</code></pre>
 
-...
+Method chaining for insertions:
 
+<code><pre>
 // Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
 wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
 wtx.copySubtreeAsRightSibling(rtx);
 </code></pre>
+
+Similarly moveToX()-methods are usable:
+
+<code><pre>
+// Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
+wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
+</pre></code>
 
  
