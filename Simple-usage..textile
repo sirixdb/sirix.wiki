@@ -1,7 +1,6 @@
 Some API examples:
 
-<pre><code>
-// Create database configuration.`
+<pre><code>// Create database configuration.`
 final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabase));
 
 // Create a new lightweight database structure.
@@ -99,8 +98,7 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
 
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
-<pre><code>
-// Old Sirix resource to update.
+<pre><code>// Old Sirix resource to update.
 final File resOldRev = new File(args[0]);
 
 // XML document which should be imported as the new revision.
@@ -114,8 +112,7 @@ fmse.dataImport(resOldRev, resNewRev);
 
 Method chaining for insertions:
 
-<pre><code>
-// Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
+<pre><code>// Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
 wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
@@ -124,8 +121,7 @@ wtx.copySubtreeAsRightSibling(rtx);
 
 Similarly moveToX()-methods are usable:
 
-<pre><code>
-// Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
+<pre><code>// Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
 </pre></code>
 
