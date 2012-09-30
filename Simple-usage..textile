@@ -114,7 +114,7 @@ fmse.dataImport(resOldRev, resNewRev);
 
 Method chaining for insertions:
 
-<code><pre>
+<pre><code>
 // Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
 wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
 
@@ -124,7 +124,7 @@ wtx.copySubtreeAsRightSibling(rtx);
 
 Similarly moveToX()-methods are usable:
 
-<code><pre>
+<pre><code>
 // Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
 </pre></code>
