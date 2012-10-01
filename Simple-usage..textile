@@ -192,3 +192,5 @@ public enum EVisitResult {
   SKIPSUBTREEPOPSTACK
 }
 ```
+
+Temporal axis to navigate in time will be available in the next few days (for instance to iterate over all future revisions, all past revisions, the last revision, the first revision, a specific revision, the previous revision, the next revision...)
