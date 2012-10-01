@@ -85,10 +85,10 @@ try (final IDatabase database = Database.openDatabase(config.getFile());) {
          * insertSubtree(...) the hashes are generated during a postorder-traversal, just like the 
          * descendant-count of each structural node.
          */
-        Logger.info(rtx.getHash());
+        LOGGER.info(rtx.getHash());
         break;
       case TEXT:
-        Logger.info(rtx.getValue());
+        LOGGER.info(rtx.getValue());
         break;
       case COMMENT:
         LOGGER.info(rtx.getValue());
