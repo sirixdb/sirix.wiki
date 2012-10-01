@@ -135,7 +135,8 @@ Axis are usable:
 
 ```java
 for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
-  switch (axis.next()) {
+  axis.next();
+  switch(rtx.getKind()) {
   case TEXT:
     // Do something.
     break;
