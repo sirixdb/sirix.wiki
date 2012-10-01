@@ -149,6 +149,7 @@ or more elegantly:
 ```java
 final IVisitor visitor = new MyVisitor(rtx);
 for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+  axis.next();
   rtx.acceptVisitor(visitor);
 }
 ```
