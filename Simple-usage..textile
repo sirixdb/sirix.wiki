@@ -187,9 +187,6 @@ public enum EVisitResult {
 
   /** Terminate traversal. */
   TERMINATE,
-
-  /** Pop from the right sibling stack (internally useable, usually shouldn't be used). */
-  SKIPSUBTREEPOPSTACK
 }
 ```
 
