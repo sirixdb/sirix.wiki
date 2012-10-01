@@ -131,7 +131,7 @@ Similarly moveToX()-methods are usable:
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
 ```
 
-Axis are usable:
+A whole bunch of axis is usable (all XPath axis and a few more):
 
 ```java
 // Simple postorder-axis which iterates in postorder through a (sub)tree.
@@ -163,13 +163,13 @@ Furthermore a special filter-axis is provided:
 for (final IAxis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
   axis.next();
 }
+```
 
 Further filters can be specified. All XPath axis are also available, plus a LevelOrderAxis, a ConcurrentAxis which executes the specified axis concurrently. Furthermore a UnionAxis
 
 The VisitorDescendantAxis above is especially useful as it executes a visitor as one of the first things in the hasNext() iterator-method. The return value of the visitor is used to guide the preorder traversal:
 
 ```java
-
 /**
  * The result type of an {@link IVisitor} implementation.
  * 
