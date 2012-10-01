@@ -134,6 +134,7 @@ wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertC
 Axis are usable:
 
 ```java
+// Simple postorder-axis which iterates in postorder through a (sub)tree.
 for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
   axis.next();
   switch(rtx.getKind()) {
@@ -147,9 +148,47 @@ for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
 or more elegantly:
 
 ```java
+// Iterate and use a visitor implementation to describe the behavior for the individual node types.
 final IVisitor visitor = new MyVisitor(rtx);
 for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
   axis.next();
   rtx.acceptVisitor(visitor);
+}
+```
+
+Furthermore a special filter-axis is provided:
+
+``` 
+// Filter by name.
+for (final IAxis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
+  axis.next();
+}
+
+Further filters can be specified. All XPath axis are also available, plus a LevelOrderAxis, a ConcurrentAxis which executes the specified axis concurrently. Furthermore a UnionAxis
+
+The VisitorDescendantAxis above is especially useful as it executes a visitor as one of the first things in the hasNext() iterator-method. The return value of the visitor is used to guide the preorder traversal:
+
+```java
+
+/**
+ * The result type of an {@link IVisitor} implementation.
+ * 
+ * @author Johannes Lichtenberger, University of Konstanz
+ */
+public enum EVisitResult {
+  /** Continue without visiting the siblings of this structural node. */
+  SKIPSIBLINGS,
+
+  /** Continue without visiting the descendants of this element. */
+  SKIPSUBTREE,
+
+  /** Continue traversal. */
+  CONTINUE,
+
+  /** Terminate traversal. */
+  TERMINATE,
+
+  /** Pop from the right sibling stack (internally useable, usually shouldn't be used). */
+  SKIPSUBTREEPOPSTACK
 }
 ```
