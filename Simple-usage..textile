@@ -131,4 +131,23 @@ Similarly moveToX()-methods are usable:
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
 ```
 
- 
+Axis are usable:
+
+```java
+for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+  switch (axis.next()) {
+  case TEXT:
+    // Do something.
+    break;
+  }
+}
+```
+
+or more elegantly:
+
+```java
+final IVisitor visitor = new MyVisitor(rtx);
+for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+  rtx.acceptVisitor(visitor);
+}
+```
