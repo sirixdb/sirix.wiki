@@ -159,7 +159,7 @@ for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
 Furthermore a special filter-axis is provided:
 
 ``` 
-// Filter by name.
+// Filter by name (first argument is the axis, next arguments are filters (which implement org.sirix.axis.filter.IFilter).
 for (final IAxis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
   axis.next();
 }
