@@ -1,6 +1,7 @@
 Some API examples:
 
-<pre><code>// Create database configuration.`
+```java
+// Create database configuration.`
 final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabase));
 
 // Create a new lightweight database structure.
@@ -58,18 +59,17 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
         }
 
       // Instead of the following, a visitor is useable!
-      switch (rtx.getNode().getKind()) {
+      switch (rtx.getKind()) {
       case ELEMENT:
-        final ElementNode element = (ElementNode) rtx.getNode();
-        for (int i = 0, nspCount = element.getNamespaceCount(); i < nspCount; i++) {
+        for (int i = 0, nspCount = rtx.getNamespaceCount(); i < nspCount; i++) {
           rtx.moveToNamespace(i);
-          Logger.info(rtx.getQNameOfCurrentNode());
+          LOGGER.info(rtx.getQNameOfCurrentNode());
           rtx.moveToParent();
         }
 
-        for (int i = 0, attrCount = element.getAttributeCount(); i < attrCount; i++) {
+        for (int i = 0, attrCount = rtx.getAttributeCount(); i < attrCount; i++) {
           rtx.moveToAttribute(i);
-          Logger.info(rtx.getQNameOfCurrentNode());
+          LOGGER.info(rtx.getQName());
           rtx.moveToParent();
         }
 
@@ -77,28 +77,32 @@ try (final IDatabase database = Database.openDatabase(pDatabase);) {
         rtx.moveToAttributeByName(new QName("foobar"));
         rtx.moveToParent();
         
-        Logger.info(element.getDescendantCount());
-        Logger.info(element.getChildCount());
+        LOGGER.info(rtx.getDescendantCount());
+        LOGGER.info(rtx.getChildCount());
         /* 
          * Hash of a node, build bottom up for all nodes (depends on descendant hashes, however only
          * ancestor nodes are updated during a normal edit-operation. During bulk inserts with 
          * insertSubtree(...) the hashes are generated during a postorder-traversal, just like the 
          * descendant-count of each structural node.
          */
-        Logger.info(element.getHash());
+        Logger.info(rtx.getHash());
         break;
       case TEXT:
-        Logger.info(rtx.getValueOfCurrentNode());
+        Logger.info(rtx.getValue());
+        break;
+      case COMMENT:
+        LOGGER.info(rtx.getValue());
         break;
       default:
         throw new IllegalStateException("Node kind not known!");
     }
   }
-</code></pre>
+```
 
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
-<pre><code>// Old Sirix resource to update.
+```java
+// Old Sirix resource to update.
 final File resOldRev = new File(args[0]);
 
 // XML document which should be imported as the new revision.
@@ -108,21 +112,23 @@ final File resNewRev = new File(args[1]);
 // provided XML document.
 final FMSEImport fmse = new FMSEImport();
 fmse.dataImport(resOldRev, resNewRev);
-</code></pre>
+```
 
 Method chaining for insertions:
 
-<pre><code>// Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
+```java
+// Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
 wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
 wtx.copySubtreeAsRightSibling(rtx);
-</code></pre>
+```
 
 Similarly moveToX()-methods are usable:
 
-<pre><code>// Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
+```java
+// Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
-</pre></code>
+```
 
  
