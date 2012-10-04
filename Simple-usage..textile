@@ -47,12 +47,12 @@ try (final IDatabase database = Database.openDatabase(config.getFile());) {
         rtx.moveToRightSibling();
 
         // Can be tested before.
-        if (rtx.getStructuralNode().hasRightSibling()) {
+        if (rtx.hasRightSibling()) {
           rtx.moveToRightSibling();
         }
 
         /* 
-         * Or simply. If hasMoved() returns false, the transaction isn't moved.
+         * Or simply within the move-operation and a postcondition check. If hasMoved() returns false, the transaction isn't moved.
          */
         if (rtx.moveToRightSibling().hasMoved()) {
           // Do something.
