@@ -99,6 +99,13 @@ try (final IDatabase database = Database.openDatabase(config.getFile());) {
   }
 ```
 
+Note that we aim to support all the Guava flavor. Just imagine how nice the following is:
+```java
+final Iterator<Long> results = FluentIterable.from(new DescendantAxis(rtx)).filter(new ElementFilter(rtx)).limit(2).iterator();
+```
+
+to filter all element nodes and skip after the first 2 elements are found.
+
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
 ```java
