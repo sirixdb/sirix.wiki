@@ -63,13 +63,13 @@ try (final IDatabase database = Database.openDatabase(config.getFile());) {
       case ELEMENT:
         for (int i = 0, nspCount = rtx.getNamespaceCount(); i < nspCount; i++) {
           rtx.moveToNamespace(i);
-          LOGGER.info(rtx.getQNameOfCurrentNode());
+          LOGGER.info(rtx.getName());
           rtx.moveToParent();
         }
 
         for (int i = 0, attrCount = rtx.getAttributeCount(); i < attrCount; i++) {
           rtx.moveToAttribute(i);
-          LOGGER.info(rtx.getQName());
+          LOGGER.info(rtx.getName());
           rtx.moveToParent();
         }
 
