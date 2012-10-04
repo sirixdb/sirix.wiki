@@ -104,7 +104,7 @@ Note that we aim to support all the Guava flavor. Just imagine how nice the foll
 final Iterator<Long> results = FluentIterable.from(new DescendantAxis(rtx)).filter(new ElementFilter(rtx)).limit(2).iterator();
 ```
 
-to filter all element nodes and skip after the first 2 elements are found.
+to filter all element nodes and skip after the first 2 elements are found. The resulting iterator contains at most 2 resulting unique node-keys (IDs) to which we can navigate through rtx.moveTo(long).
 
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
