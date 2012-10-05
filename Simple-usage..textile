@@ -106,6 +106,8 @@ final Iterator<Long> results = FluentIterable.from(new DescendantAxis(rtx)).filt
 
 to filter all element nodes and skip after the first 2 elements are found. The resulting iterator contains at most 2 resulting unique node-keys (IDs) to which we can navigate through rtx.moveTo(long).
 
+Furthermore a FilterAxis(IAxis, IFilter, IFilter...) is usable. It's first parameter is the axis to use, the second parameter is a filter. Optionally further filters are usable (third varargs parameter).
+
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
 ```java
