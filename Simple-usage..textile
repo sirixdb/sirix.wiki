@@ -8,7 +8,7 @@ final DatabaseConfiguration dbConfig = new DatabaseConfiguration(new File(pathTo
 Database.createDatabase(dbConfig);
 
 // Open the database.
-try (final IDatabase database = Database.openDatabase(dbConfig.getFile());) {
+try (final Database database = Database.openDatabase(dbConfig.getFile());) {
 
   // Create a first resource without text-value compression and without any incremental indexes.
   database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(EIndexes.NONE)).useTextCompression(false).build());
