@@ -2,23 +2,23 @@ Some API examples:
 
 ```java
 // Create database configuration.`
-final DatabaseConfiguration config = new DatabaseConfiguration(new File(pDatabase));
+final DatabaseConfiguration dbConfig = new DatabaseConfiguration(new File(pathToDatabaseDir));
 
 // Create a new lightweight database structure.
-Database.createDatabase(config);
+Database.createDatabase(dbConfig);
 
 // Open the database.
-try (final IDatabase database = Database.openDatabase(config.getFile());) {
+try (final IDatabase database = Database.openDatabase(dbConfig.getFile());) {
 
   // Create a first resource without text-value compression and without any incremental indexes.
-  database.createResource(new ResourceConfiguration.Builder("shredded", config).setIndexes(EnumSet.of(EIndexes.NONE)).useCompression(false).build());
+  database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(EIndexes.NONE)).useTextCompression(false).build());
 
   // Open a new session on the created resource.
   final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
-  try (final ISession session = database.getSession(sessionConfig);) {
+  try (final Session session = database.getSession(sessionConfig);) {
     // Open only write transaction on the resource (transaction provides a cursor for navigation
     // through moveToX-methods).
-    try (final INodeWriteTrx wtx = session.beginNodeWriteTrx();) {
+    try (final NodeWriteTrx wtx = session.beginNodeWriteTrx();) {
       // Import an XML document.
       wtx.insertSubtree(XMLShredder.createFileReader(pXML), EInsert.ASFIRSTCHILD);
 
@@ -29,17 +29,32 @@ try (final IDatabase database = Database.openDatabase(config.getFile());) {
       wtx.moveToDocumentRoot();
 
       // Executes a modification visitor for each descendant node.
-      for (final IAxis axis =
+      for (final Axis axis =
         new DescendantAxis.Builder(wtx).includeSelf().visitor(
-          Optional.<IVisitor> of(new ModificationVisitor(wtx, wtx.getNode()
-            .getNodeKey()))).build(); axis.hasNext();) {
+          Optional.<Visitor> of(new ModificationVisitor(wtx, wtx.getNodeKey()))).build(); axis.hasNext();) {
         axis.next();
       }
 
       // Commit second version.
       wtx.commit();
 
-      // Begin a reading transaction concurrently to the write-transaction.
+      // Transaction handle is relocated at the document node of the new revision; iterate over "normal" descendant axis.
+      final Axis axis = new DescendantAxis(wtx);
+      if (axis.hasNext()) {
+        axis.next();
+
+        switch (wtx.getKind()) {
+        case ELEMENT:
+          // Do something.
+          break;
+        default:
+          // Do nothing.
+      }
+      if (wtx.moveTo(axis.peek()).isComment()) {
+        LOGGER.info(wtx.getValue());
+      }
+
+      // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
       try (final INodeReadTrx rtx = session.beginNodeReadTrx(0);) {
         // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
         rtx.moveToFirstChild();
@@ -106,7 +121,7 @@ final Iterator<Long> results = FluentIterable.from(new DescendantAxis(rtx)).filt
 
 to filter all element nodes and skip after the first 2 elements are found. The resulting iterator contains at most 2 resulting unique node-keys (IDs) to which we can navigate through rtx.moveTo(long).
 
-Furthermore a FilterAxis(IAxis, IFilter, IFilter...) is usable. It's first parameter is the axis to use, the second parameter is a filter. Optionally further filters are usable (third varargs parameter).
+Furthermore a FilterAxis(Axis, Filter, Filter...) is usable. It's first parameter is the axis to use, the second parameter is a filter. Optionally further filters are usable (third varargs parameter).
 
 To update a resource with algorithmically found differences between two treestructures, use something like the following:
 
@@ -127,7 +142,7 @@ Method chaining for insertions:
 
 ```java
 // Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
-wtx.insertAttribute(new QName("foo"), "bar", EMove.PARENT).insertElementAsRightSibling(new QName("baz"));
+wtx.insertAttribute(new QName("foo"), "bar", Move.PARENT).insertElementAsRightSibling(new QName("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
 wtx.copySubtreeAsRightSibling(rtx);
@@ -144,7 +159,7 @@ A whole bunch of axis is usable (all XPath axis and a few more):
 
 ```java
 // Simple postorder-axis which iterates in postorder through a (sub)tree.
-for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+for (final Axis axis = new PostOrderAxis(rtx); axis.hasNext();) {
   axis.next();
   switch(rtx.getKind()) {
   case TEXT:
@@ -158,8 +173,8 @@ or more elegantly:
 
 ```java
 // Iterate and use a visitor implementation to describe the behavior for the individual node types.
-final IVisitor visitor = new MyVisitor(rtx);
-for (final IAxis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+final Visitor visitor = new MyVisitor(rtx);
+for (final Axis axis = new PostOrderAxis(rtx); axis.hasNext();) {
   axis.next();
   rtx.acceptVisitor(visitor);
 }
@@ -169,7 +184,7 @@ Furthermore a special filter-axis is provided:
 
 ``` 
 // Filter by name (first argument is the axis, next arguments are filters (which implement org.sirix.axis.filter.IFilter).
-for (final IAxis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
+for (final Axis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
   axis.next();
 }
 ```
