@@ -50,7 +50,7 @@ try (final Database database = Database.openDatabase(dbConfig.getFile());) {
         default:
           // Do nothing.
       }
-      if (wtx.moveTo(axis.peek()).isComment()) {
+      if (wtx.moveTo(axis.peek()).get().isComment()) {
         LOGGER.info(wtx.getValue());
       }
 
