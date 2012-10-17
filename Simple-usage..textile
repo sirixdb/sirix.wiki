@@ -5,10 +5,10 @@ Some API examples:
 final DatabaseConfiguration dbConfig = new DatabaseConfiguration(new File(pathToDatabaseDir));
 
 // Create a new lightweight database structure.
-Database.createDatabase(dbConfig);
+Databases.createDatabase(dbConfig);
 
 // Open the database.
-try (final Database database = Database.openDatabase(dbConfig.getFile());) {
+try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
 
   // Create a first resource without text-value compression and without any incremental indexes.
   database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(EIndexes.NONE)).useTextCompression(false).build());
@@ -123,7 +123,7 @@ to filter all element nodes and skip after the first 2 elements are found. The r
 
 Furthermore a FilterAxis(Axis, Filter, Filter...) is usable. It's first parameter is the axis to use, the second parameter is a filter. Optionally further filters are usable (third varargs parameter).
 
-To update a resource with algorithmically found differences between two treestructures, use something like the following:
+To update a resource with algorithmically found differences between two tree-structures, use something like the following:
 
 ```java
 // Old Sirix resource to update.
