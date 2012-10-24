@@ -11,7 +11,7 @@ Databases.createDatabase(dbConfig);
 try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
 
   // Create a first resource without text-value compression and without any incremental indexes.
-  database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(EIndexes.NONE)).useTextCompression(false).build());
+  database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(Indexes.NONE)).useTextCompression(false).build());
 
   // Open a new session on the created resource.
   final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
@@ -20,7 +20,7 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
     // through moveToX-methods).
     try (final NodeWriteTrx wtx = session.beginNodeWriteTrx();) {
       // Import an XML document.
-      wtx.insertSubtree(XMLShredder.createFileReader(pXML), EInsert.ASFIRSTCHILD);
+      wtx.insertSubtree(XMLShredder.createFileReader(pXML), Insert.ASFIRSTCHILD);
 
       // Commit and persist the changes.
       wtx.commit();
@@ -65,6 +65,15 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
         if (rtx.hasRightSibling()) {
           rtx.moveToRightSibling();
         }
+
+        // Move to next node in the XPath following::-axis.
+        rtx.moveToNextFollowing();
+
+        // Move to previous node in preorder.
+        rtx.moveToPrevious();
+
+        // Move to next node in preorder.
+        rtx.moveToNext();
 
         /* 
          * Or simply within the move-operation and a postcondition check. If hasMoved() returns false, the transaction isn't moved.
