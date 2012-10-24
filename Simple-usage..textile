@@ -189,6 +189,15 @@ for (final Axis axis = new PostOrderAxis(rtx); axis.hasNext();) {
 }
 ```
 
+or with the foreach-loop:
+```java
+// Iterate and use a visitor implementation to describe the behavior for the individual node types.
+final Visitor visitor = new MyVisitor(rtx);
+for (final long nodeKey : new PostOrderAxis(rtx)) {
+  rtx.acceptVisitor(visitor);
+}
+```
+
 Furthermore a special filter-axis is provided:
 
 ``` 
