@@ -55,7 +55,7 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
       }
 
       // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
-      try (final INodeReadTrx rtx = session.beginNodeReadTrx(0);) {
+      try (final NodeReadTrx rtx = session.beginNodeReadTrx(0);) {
         // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
         rtx.moveToFirstChild();
         rtx.moveToFirstChild();
