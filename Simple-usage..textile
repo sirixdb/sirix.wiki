@@ -217,7 +217,7 @@ The VisitorDescendantAxis above is especially useful as it executes a visitor as
  * 
  * @author Johannes Lichtenberger, University of Konstanz
  */
-public enum EVisitResult {
+public enum VisitResult {
   /** Continue without visiting the siblings of this structural node. */
   SKIPSIBLINGS,
 
