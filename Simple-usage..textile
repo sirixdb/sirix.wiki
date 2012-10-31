@@ -11,7 +11,7 @@ Databases.createDatabase(dbConfig);
 try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
 
   // Create a first resource without text-value compression and without any incremental indexes.
-  database.createResource(new ResourceConfiguration.Builder("shredded", dbConfig).setIndexes(EnumSet.of(Indexes.NONE)).useTextCompression(false).build());
+  database.createResource(ResourceConfiguration.builder("shredded", dbConfig).setIndexes(EnumSet.of(Indexes.NONE)).useTextCompression(false).build());
 
   // Open a new session on the created resource.
   final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
