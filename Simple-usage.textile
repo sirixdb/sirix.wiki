@@ -29,10 +29,10 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
       wtx.moveToDocumentRoot();
 
       // Executes a modification visitor for each descendant node.
-      for (final Axis axis =
-        new DescendantAxis.Builder(wtx).includeSelf().visitor(
-          Optional.<Visitor> of(new ModificationVisitor(wtx, wtx.getNodeKey()))).build(); axis.hasNext();) {
-        axis.next();
+      for (final long nodeKey :
+        DescendantAxis.builder(wtx).includeSelf().visitor(
+          Optional.<Visitor> of(new ModificationVisitor(wtx, wtx.getNodeKey()))).build()) {
+        ...
       }
 
       // Commit second version.
