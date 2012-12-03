@@ -1,6 +1,6 @@
-Use the **doc(xs:string name)** function to open a document in it's latest version.
+Use the **doc(xs:string)** function to open a document in it's latest version.
 
-Use the **doc(xs:string name, xs:int version)** function to open a document in a specific version.
+Use the **doc(xs:string, xs:int)** function to open a document in a specific version.
 
 Furthermore XPath axis extensions exist: For instance **next::, previous::, future::, future-or-self::, earlier::, earlier-or-self::, first::, last:: and all-time::**.
 
