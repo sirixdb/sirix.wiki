@@ -9,61 +9,60 @@ With **bit::serialize(xs:string)** a document can be serialized, for instance **
 A few code examples:
 
 ```java
-		// Prepare sample document.
-		File tmpDir = new File(System.getProperty("java.io.tmpdir"));
-		File doc = generateSampleDoc(tmpDir, "sample");
-		doc.deleteOnExit();
+// Prepare sample document.
+File tmpDir = new File(System.getProperty("java.io.tmpdir"));
+File doc = generateSampleDoc(tmpDir, "sample");
+doc.deleteOnExit();
 
-		// Initialize query context and store (use Updating.YES if the store needs to be opened for updates (when using the XQuery Updating Facility).
-		try (final DBStore store = new DBStore(Updating.YES)) {
-			final QueryContext ctx = new QueryContext(store);
+// Initialize query context and store (use Updating.YES if the store needs to be opened for updates (when using the XQuery Updating Facility).
+try (final DBStore store = new DBStore(Updating.YES)) {
+  final QueryContext ctx = new QueryContext(store);
+  // Use XQuery to load sample document into store.
+  System.out.println("Loading document:");
+  final String xq1 = String.format("bit:load('mydoc.xml', '%s')", doc);
+  System.out.println(xq1);
+  new XQuery(xq1).evaluate(ctx);
 
-			// Use XQuery to load sample document into store.
-			System.out.println("Loading document:");
-			final String xq1 = String.format("bit:load('mydoc.xml', '%s')", doc);
-			System.out.println(xq1);
-			new XQuery(xq1).evaluate(ctx);
+  // Reuse store and query loaded document.
+  final QueryContext ctx2 = new QueryContext(store);
+  System.out.println();
+  System.out.println("Update loaded document:");
+  final String xq2 = "insert nodes <a><b/></a> into doc('mydoc.xml')/log";
+  System.out.println(xq2);
+  final XQuery q = new XQuery(xq2);
+  q.serialize(ctx2, System.out);
+  store.commitAll();
+  System.out.println();
+}
+try (final DBStore store = new DBStore()) {
+  final QueryContext ctx3 = new QueryContext(store);
+  System.out.println();
+  System.out.println("Query loaded document:");
+  final String xq3 = "doc('mydoc.xml', 0)/log/all-time::*/*";
+  System.out.println(xq3);
+  final XQuery q = new XQuery(xq3);
+  q.setPrettyPrint(true);
+  q.serialize(ctx3, System.out);
 
-			// Reuse store and query loaded document.
-			final QueryContext ctx2 = new QueryContext(store);
-			System.out.println();
-			System.out.println("Query loaded document:");
-			final String xq2 = "insert nodes <a><b/></a> into doc('mydoc.xml')/log";
-			System.out.println(xq2);
-			final XQuery q = new XQuery(xq2);
-			q.serialize(ctx2, System.out);
-			store.commitAll();
-			System.out.println();
-		}
-		try (final DBStore store = new DBStore()) {
-			final QueryContext ctx3 = new QueryContext(store);
-			System.out.println();
-			System.out.println("Query loaded document:");
-			final String xq3 = "doc('mydoc.xml', 0)/log/all-time::*/*";
-			System.out.println(xq3);
-			XQuery q = new XQuery(xq3);
-			q.setPrettyPrint(true);
-			q.serialize(ctx3, System.out);
-
-			final QueryContext ctx4 = new QueryContext(store);
-			final String xq4 = "bit:serialize(doc('mydoc.xml', 0))";
-			q = new XQuery(xq4);
-			try (final PrintStream out = new PrintStream(new FileOutputStream(
-					new File(new StringBuilder(LOCATION.getAbsolutePath())
-							.append(File.separator).append("output-revision-0.xml")
-							.toString())))) {
-				q.setPrettyPrint(true).serialize(ctx4, out);
-			}
-			System.out.println();
-			final QueryContext ctx5 = new QueryContext(store);
-			final String xq5 = "bit:serialize(doc('mydoc.xml', 1))";
-			q = new XQuery(xq5);
-			try (final PrintStream out = new PrintStream(new FileOutputStream(
-					new File(new StringBuilder(LOCATION.getAbsolutePath())
-							.append(File.separator).append(File.separator)
-							.append("output-revision-1.xml").toString())))) {
-				q.setPrettyPrint(true).serialize(ctx5, out);
-			}
-			System.out.println();
-		}
+  final QueryContext ctx4 = new QueryContext(store);
+  final String xq4 = "bit:serialize(doc('mydoc.xml', 0))";
+  q = new XQuery(xq4);
+  try (final PrintStream out = new PrintStream(new FileOutputStream(
+	new File(new StringBuilder(LOCATION.getAbsolutePath())
+		.append(File.separator).append("output-revision-0.xml")
+			.toString())))) {
+    q.setPrettyPrint(true).serialize(ctx4, out);
+  }
+  System.out.println();
+  final QueryContext ctx5 = new QueryContext(store);
+  final String xq5 = "bit:serialize(doc('mydoc.xml', 1))";
+  q = new XQuery(xq5);
+  try (final PrintStream out = new PrintStream(new FileOutputStream(
+		new File(new StringBuilder(LOCATION.getAbsolutePath())
+				.append(File.separator).append(File.separator)
+				.append("output-revision-1.xml").toString())))) {
+    q.setPrettyPrint(true).serialize(ctx5, out);
+  }
+  System.out.println();
+}
 ```
