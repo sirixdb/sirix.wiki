@@ -6,12 +6,14 @@ Furthermore XPath axis extensions exist: For instance **next::, previous::, futu
 
 With **bit::serialize(xs:string)** a document can be serialized, for instance **bit::serialize(doc('foo'))** serializes the document in it's up-to-date version (with the highest revision-number).
 
+With something like **String.format("bit:load('mydoc.xml', '%s')", doc);** as the query one can load an XML-file into Sirix via XQuery. With something like **String.format("bit:load('mydocs.col', io:ls('%s', '\\.xml$'))", dir)** a whole collection can be created given the data-directory with ***.xml** files.
+
 A few code examples:
 
 ```java
 // Prepare sample document.
-File tmpDir = new File(System.getProperty("java.io.tmpdir"));
-File doc = generateSampleDoc(tmpDir, "sample");
+final File tmpDir = new File(System.getProperty("java.io.tmpdir"));
+final File doc = generateSampleDoc(tmpDir, "sample");
 doc.deleteOnExit();
 
 // Initialize query context and store (use Updating.YES if the store needs to be opened for updates (when using the XQuery Updating Facility).
