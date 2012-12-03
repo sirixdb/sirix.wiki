@@ -8,7 +8,7 @@ With **bit::serialize(xs:string)** a document can be serialized, for instance **
 
 A few code examples:
 
-``java
+```java
 		// Prepare sample document.
 		File tmpDir = new File(System.getProperty("java.io.tmpdir"));
 		File doc = generateSampleDoc(tmpDir, "sample");
@@ -66,4 +66,4 @@ A few code examples:
 			}
 			System.out.println();
 		}
-``
+```
