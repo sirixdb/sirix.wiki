@@ -98,7 +98,7 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
         }
 
         // Move to the specified attribute by name.
-        rtx.moveToAttributeByName(new QName("foobar"));
+        rtx.moveToAttributeByName(new QNm("foobar"));
         rtx.moveToParent();
         
         LOGGER.info(rtx.getDescendantCount());
@@ -151,7 +151,7 @@ Method chaining for insertions:
 
 ```java
 // Setup everything omitted... write transaction opened. Assertion: wtx is located at element node.
-wtx.insertAttribute(new QName("foo"), "bar", Move.PARENT).insertElementAsRightSibling(new QName("baz"));
+wtx.insertAttribute(new QNm("foo"), "bar", Move.PARENT).insertElementAsRightSibling(new QNm("baz"));
 
 // Copy subtree of the node the read-transaction is located at as a new right sibling.
 wtx.copySubtreeAsRightSibling(rtx);
@@ -168,9 +168,12 @@ A whole bunch of axis is usable (all XPath axis and a few more):
 
 ```java
 // Simple postorder-axis which iterates in postorder through a (sub)tree.
-for (final Axis axis = new PostOrderAxis(rtx); axis.hasNext();) {
-  axis.next();
-  switch(rtx.getKind()) {
+final Axis axis = new PostOrderAxis(rtx); 
+while (axis.hasNext()) {
+  // Unique node identifier (nodeKey) however not needed here.
+  final long nodeKey = axis.next();
+  // axis.getTrx() or directly use rtx.
+  switch(axis.getTrx().getKind()) {
   case TEXT:
     // Do something.
     break;
@@ -183,7 +186,8 @@ or more elegantly:
 ```java
 // Iterate and use a visitor implementation to describe the behavior for the individual node types.
 final Visitor visitor = new MyVisitor(rtx);
-for (final Axis axis = new PostOrderAxis(rtx); axis.hasNext();) {
+final Axis axis = new PostOrderAxis(rtx); 
+while (axis.hasNext()) {
   axis.next();
   rtx.acceptVisitor(visitor);
 }
