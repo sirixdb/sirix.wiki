@@ -4,7 +4,7 @@ Use the **doc(xs:string, xs:int)** function to open a document in a specific ver
 
 Furthermore XPath axis extensions exist: For instance **next::, previous::, future::, future-or-self::, earlier::, earlier-or-self::, first::, last:: and all-time::**.
 
-With **bit:serialize(xs:string)** a document can be serialized, for instance **bit:serialize(doc('foo'))** serializes the document in it's up-to-date version (with the highest revision-number).
+With **bit:serialize(xs:string)** a document can be serialized, for instance **bit:serialize(doc('foo'))** serializes the document in it's up-to-date version (the most recent revision).
 
 With something like **String.format("bit:load('mydoc.xml', '%s')", doc);** as the query one can load an XML-file into Sirix via XQuery. With something like **String.format("bit:load('mydocs.col', io:ls('%s', '\\.xml$'))", dir)** a whole collection can be created given the data-directory with *.xml files.
 
