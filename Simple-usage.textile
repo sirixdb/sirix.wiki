@@ -217,7 +217,7 @@ The VisitorDescendantAxis above is especially useful as it executes a visitor as
 
 ```java
 /**
- * The result type of an {@link IVisitor} implementation.
+ * The result type of a {@link Visitor} implementation.
  * 
  * @author Johannes Lichtenberger, University of Konstanz
  */
