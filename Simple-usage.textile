@@ -10,17 +10,17 @@ Databases.createDatabase(dbConfig);
 // Open the database.
 try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
 
-  // Create a first resource without text-value compression and without any incremental indexes.
-  database.createResource(ResourceConfiguration.builder("shredded", dbConfig).setIndexes(EnumSet.noneOf(Indexes.class)).useDeweyIDs().build());
+  // Create a first resource without text-value compression but with DeweyIDs.
+  database.createResource(ResourceConfiguration.builder("shredded", dbConfig).useTextCompression(false).useDeweyIDs(true).build());
 
   // Open a new session on the created resource.
   final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
   try (final Session session = database.getSession(sessionConfig);) {
     // Open only write transaction on the resource (transaction provides a cursor for navigation
     // through moveToX-methods).
-    try (final NodeWriteTrx wtx = session.beginNodeWriteTrx();) {
+    try (final NodeWriteTrx wtx = session.beginNodeWriteTrx()) {
       // Import an XML document.
-      wtx.insertSubtree(XMLShredder.createFileReader(pXML), Insert.ASFIRSTCHILD);
+      wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
 
       // Commit and persist the changes.
       wtx.commit();
@@ -205,7 +205,7 @@ for (final long nodeKey : new PostOrderAxis(rtx)) {
 Furthermore a special filter-axis is provided:
 
 ``` 
-// Filter by name (first argument is the axis, next arguments are filters (which implement org.sirix.axis.filter.IFilter).
+// Filter by name (first argument is the axis, next arguments are filters (which implement org.sirix.axis.filter.Filter).
 for (final Axis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
   axis.next();
 }
