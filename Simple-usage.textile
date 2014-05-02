@@ -122,6 +122,19 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
     }
   }
 ```
+For printing the whole XML document:
+```java
+final XMLSerializer serializer = XMLSerializer.newBuilder(session, System.out).prettyPrint().build();
+serializer.call();
+```
+Or write it to string:
+```java
+ByteArrayOutputStream baos = new ByteArrayOutputStream();
+PrintStream writer = new PrintStream(baos);
+final XMLSerializer serializer = XMLSerializer.newBuilder(session, writer).prettyPrint().build();
+serializer.call();
+String content = baos.toString("UTF8");
+```
 
 Note that we aim to support all the Guava flavor. Just imagine how nice the following is:
 ```java
@@ -235,5 +248,7 @@ public enum VisitResult {
   TERMINATE,
 }
 ```
+
+
 
 Temporal axis to navigate in time will be available in the next few days (for instance to iterate over all future revisions, all past revisions, the last revision, the first revision, a specific revision, the previous revision, the next revision...)
