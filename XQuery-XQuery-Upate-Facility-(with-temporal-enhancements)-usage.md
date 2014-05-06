@@ -84,4 +84,15 @@ Loads a document in to mydocs.col datbase in resource1 document.
 ???
 ###scan-path-index($doc, id, '//log/*')
 ???
-
+#Temporal
+##Example
+doc('mydoc.xml')/log/all-time::*
+List of temporial words:
+* future::
+* past::
+* first:: 
+* last::
+* all-time::
+* 
+You can also invert it with "not" example:
+doc('mydoc.xml', 2)/log/*[not(past::*)]
