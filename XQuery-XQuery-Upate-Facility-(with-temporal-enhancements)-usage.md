@@ -68,3 +68,20 @@ try (final DBStore store = new DBStore()) {
   System.out.println();
 }
 ```
+# Special XQuery objects
+## bit 
+###bit:load('mydoc.xml', '%s')", doc)
+Out dated example on top?
+###serialize(doc('mydoc.xml', 0)
+Serialize a version of a document.
+
+##sdb
+###load('mydocs.col', 'resource1', '%s')",FileUrl)
+Loads a document in to mydocs.col datbase in resource1 document.
+###create-name-index($doc, fn:QName((), 'src')
+???
+###scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())
+???
+###scan-path-index($doc, id, '//log/*')
+???
+
