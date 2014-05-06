@@ -68,28 +68,35 @@ try (final DBStore store = new DBStore()) {
   System.out.println();
 }
 ```
-# Special XQuery objects
+# Builtin XQuery functions
 ## bit 
 ###bit:load('mydoc.xml', '%s')", doc)
 Out dated example on top?
 ###serialize(doc('mydoc.xml', 0))
 Serialize a version of a document.
 
-##sdb
+## XQuery functions in the Sirix namespace.
 ###load('mydocs.col', 'resource1', '%s')",FileUrl)
-Loads a document in to mydocs.col datbase in resource1 document.
+Loads a document into the mydocs.col collection/database in the "resource1" document.
 ###create-name-index($doc, fn:QName((), 'src')
-???
+Creates a name index on all elements/attributes with the localName "src".
 ###scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())
-???
-###scan-path-index($doc, id, '//log/*')
-???
+Scans a content-and-structure (CAS) index // TODO
+###scan-path-index($doc, 0, '//log/*')
+Scans the path index with the ID 0 for all log-paths.
 #Temporal
 ##Example
 doc('mydoc.xml')/log/all-time::*
-List of temporial words:
+List of temporal axis:
 * future::
+* future-or-self::
 * past::
+* past-or-self::
+* previous::
+* previous-or-self::
+* next::
+* next-or-self::
+* revision::
 * first:: 
 * last::
 * all-time::
