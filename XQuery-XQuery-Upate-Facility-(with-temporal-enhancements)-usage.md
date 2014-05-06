@@ -69,11 +69,11 @@ try (final DBStore store = new DBStore()) {
 }
 ```
 # Builtin XQuery functions
-## bit 
+## XQuery functions in the default Brackit namespace.
 ###bit:load('mydoc.xml', '%s')", doc)
-Out dated example on top?
-###serialize(doc('mydoc.xml', 0))
-Serialize a version of a document.
+Load a file into Sirix.
+###serialize(doc('mydoc.xml', 1))
+Serialize a version of a document (the first version).
 
 ## XQuery functions in the Sirix namespace.
 ###load('mydocs.col', 'resource1', '%s')",FileUrl)
