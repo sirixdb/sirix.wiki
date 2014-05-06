@@ -93,6 +93,7 @@ List of temporial words:
 * first:: 
 * last::
 * all-time::
-* 
+
 You can also invert it with "not" example:
+
 doc('mydoc.xml', 2)/log/*[not(past::*)]
