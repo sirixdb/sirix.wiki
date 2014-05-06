@@ -72,7 +72,7 @@ try (final DBStore store = new DBStore()) {
 ## bit 
 ###bit:load('mydoc.xml', '%s')", doc)
 Out dated example on top?
-###serialize(doc('mydoc.xml', 0)
+###serialize(doc('mydoc.xml', 0))
 Serialize a version of a document.
 
 ##sdb
