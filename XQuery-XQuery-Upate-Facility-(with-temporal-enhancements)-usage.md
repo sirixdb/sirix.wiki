@@ -100,6 +100,6 @@ List of temporal axis:
 * last::
 * all-time::
 
-You can also invert it with "not" example:
+You are also able to invert the axis with the "not"-function. For instance:
 
 doc('mydoc.xml', 2)/log/*[not(past::*)]
