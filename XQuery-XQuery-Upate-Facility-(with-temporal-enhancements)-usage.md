@@ -2,7 +2,7 @@ Use the **doc(xs:string)** function to open a document in it's latest version.
 
 Use the **doc(xs:string, xs:int)** function to open a document in a specific version.
 
-Furthermore XPath axis extensions exist: For instance **next::, previous::, future::, future-or-self::, earlier::, earlier-or-self::, first::, last:: and all-time::**.
+Furthermore XPath axis extensions exist: For instance **next::, previous::, future::, future-or-self::, past::, past-or-self::, first::, last:: and all-time::**.
 
 With **bit:serialize(xs:string)** a document can be serialized, for instance **bit:serialize(doc('foo'))** serializes the document in it's up-to-date version (the most recent revision).
 
@@ -96,7 +96,6 @@ List of temporal axis:
 * previous-or-self::
 * next::
 * next-or-self::
-* revision::
 * first:: 
 * last::
 * all-time::
