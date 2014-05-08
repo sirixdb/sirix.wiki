@@ -106,19 +106,33 @@ Serialize revision 1 and 2 of the only document in the mydocs.col collection. Us
 ###Create indexes.
 ####Name indexes:
 **db:create-name-index($doc as node(), $include as xs:QName*) as node()**
+
 **sdb:create-name-index($doc as node()) as node()**
+
 **Example: sdb:create-name-index($doc, fn:QName((), 'src')**
+
 Creates a name index on all elements/attributes with the localName "src" in the default namespace.
 
 ####Path indexes:
-####sdb:create-path-index($doc as node(), $paths as xs:string*) as node()
-####sdb:create-path-index($doc as node()) as node()
+**sdb:create-path-index($doc as node(), $paths as xs:string*) as node()**
+
+**sdb:create-path-index($doc as node()) as node()**
+
+**Example: TODO**
 
 ###Scan indexes.
-###scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())
-Scans a content-and-structure (CAS) index // TODO
-###scan-path-index($doc, 0, '//log/*')
+** TODO: **
+
+**Example: scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())**
+
+Scans a content-and-structure (CAS) index TODO.
+
+** TODO: **
+
+**scan-path-index($doc, 0, '//log/*')**
+
 Scans the path index with the ID 0 for all log-paths.
+
 #Temporal axis
 ##Example
 doc('mydoc.xml')/log/all-time::*
