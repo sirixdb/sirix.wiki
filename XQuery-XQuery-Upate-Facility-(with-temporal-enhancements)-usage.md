@@ -70,26 +70,33 @@ try (final DBStore store = new DBStore()) {
 ```
 # Builtin XQuery functions
 ## XQuery functions in the default Brackit namespace.
-###bit:load('mydoc.xml', '%s')", doc)
+###Functions to store a document in Sirix.
+**bit:load(xs:string, xs:string+)**
+**Example: bit:load('mydoc.xml', '%s')", doc)**
 Load a file into Sirix.
-###serialize(doc('mydoc.xml', 1))
+** bit:serialize(xs:item()*) as xs:string
+**Example: bit:serialize(doc('mydoc.xml', 1))**
 Serialize a version of a document (the first version).
 
 ## XQuery functions in the Sirix namespace.
-###Functions to store a document in Sirix.
-####sdb:load($coll as xs:string, $res as xs:string, $fragment as xs:string, $create-new as xs:boolean?) as ()
-####Example: sdb:load('mydocs.col', 'resource1', '%s')", FileURL)
+###Functions for I/O.
+**sdb:load($coll as xs:string, $res as xs:string, $fragment as xs:string, $create-new as xs:boolean?) as ()**
+**Example: sdb:load('mydocs.col', 'resource1', '%s')", FileURL)**
 Loads a document into the mydocs.col collection/database in the "resource1" document.
 
-####sdb:store($coll as xs:string, $res as xs:string, $fragment as xs:node, $create-new as xs:boolean?) as ()
-####TODO: Example
+**sdb:store($coll as xs:string, $res as xs:string, $fragment as xs:node, $create-new as xs:boolean?) as ()**
+**TODO: Example
 Stores a document in the mydocs.col collection/database in the "resource1" document.
+
+**sdb:serialize(xs:item()*, xs:boolean()+, xs:string()+)** 
+**Example, sdb:serialize((doc('mydocs.col', 1), doc('mydocs.col', 2)), fn:boolean(1), 'output-revision-2.xml')**
+Serialize revision 1 and 2 of the only document in the mydocs.col collection. Use pretty printing (second parameter true) and serialize it to the File denoted by the name 'output-revision-2.xml'.
 
 ###Create indexes.
 ####Name indexes:
-####sdb:create-name-index($doc as node(), $include as xs:QName*) as node()
-####sdb:create-name-index($doc as node()) as node()
-####Example: sdb:create-name-index($doc, fn:QName((), 'src')
+**db:create-name-index($doc as node(), $include as xs:QName*) as node()**
+**sdb:create-name-index($doc as node()) as node()**
+**Example: sdb:create-name-index($doc, fn:QName((), 'src')**
 Creates a name index on all elements/attributes with the localName "src" in the default namespace.
 
 ####Path indexes:
