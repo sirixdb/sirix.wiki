@@ -86,12 +86,15 @@ Loads a document into the mydocs.col collection/database in the "resource1" docu
 Stores a document in the mydocs.col collection/database in the "resource1" document.
 
 ###Create indexes.
+####Name indexes:
 ####sdb:create-name-index($doc as node(), $include as xs:QName*) as node()
 ####sdb:create-name-index($doc as node()) as node()
 ####Example: sdb:create-name-index($doc, fn:QName((), 'src')
 Creates a name index on all elements/attributes with the localName "src" in the default namespace.
 
-####sdb:
+####Path indexes:
+####sdb:create-path-index($doc as node(), $paths as xs:string*) as node()
+####sdb:create-path-index($doc as node()) as node()
 
 ###Scan indexes.
 ###scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())
