@@ -105,18 +105,18 @@ Serialize revision 1 and 2 of the only document in the mydocs.col collection. Us
 
 ###Create indexes.
 ####Name indexes:
-**db:create-name-index($doc as node(), $include as xs:QName*) as node()**
+**db:create-name-index($doc as node(), $include as xs:QName*) as xs:node**
 
-**sdb:create-name-index($doc as node()) as node()**
+**sdb:create-name-index($doc as node()) as xs:node()**
 
 **Example: sdb:create-name-index($doc, fn:QName((), 'src')**
 
 Creates a name index on all elements/attributes with the localName "src" in the default namespace.
 
 ####Path indexes:
-**sdb:create-path-index($doc as node(), $paths as xs:string*) as node()**
+**sdb:create-path-index($doc as xs:node, $paths as xs:string*) as xs:node**
 
-**sdb:create-path-index($doc as node()) as node()**
+**sdb:create-path-index($doc as xs:node) as xs:node**
 
 **Example: TODO**
 
