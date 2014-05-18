@@ -105,7 +105,7 @@ Serialize revision 1 and 2 of the only document in the mydocs.col collection. Us
 
 ###Create indexes.
 ####Name indexes:
-**db:create-name-index($doc as node(), $include as xs:QName*) as xs:node**
+**sdb:create-name-index($doc as node(), $include as xs:QName*) as xs:node**
 
 **sdb:create-name-index($doc as node()) as xs:node()**
 
