@@ -70,7 +70,7 @@ try (final DBStore store = new DBStore()) {
 ```
 # Builtin XQuery functions
 ## XQuery functions in the default Brackit namespace.
-###Functions to store a document in Sirix.
+### Functions to store a document in Sirix.
 **bit:load(xs:string, xs:string+)**
 
 **Example: bit:load('mydoc.xml', '%s')", doc)**
@@ -84,7 +84,7 @@ Load a file into Sirix.
 Serialize a version of a document (the first version).
 
 ## XQuery functions in the Sirix namespace.
-###Functions for I/O.
+### Functions for I/O.
 **sdb:load($coll as xs:string, $res as xs:string, $fragment as xs:string, $create-new as xs:boolean?) as ()**
 
 **Example: sdb:load('mydocs.col', 'resource1', '%s')", FileURL)**
@@ -103,8 +103,8 @@ Stores a document in the mydocs.col collection/database in the "resource1" docum
 
 Serialize revision 1 and 2 of the only document in the mydocs.col collection. Use pretty printing (second parameter true) and serialize it to the File denoted by the name 'output-revision-2.xml'.
 
-###Create indexes.
-####Name indexes:
+### Create indexes.
+#### Name indexes:
 **sdb:create-name-index($doc as node(), $include as xs:QName*) as xs:node**
 
 **sdb:create-name-index($doc as node()) as xs:node()**
@@ -113,14 +113,14 @@ Serialize revision 1 and 2 of the only document in the mydocs.col collection. Us
 
 Creates a name index on all elements/attributes with the localName "src" in the default namespace.
 
-####Path indexes:
+#### Path indexes:
 **sdb:create-path-index($doc as xs:node, $paths as xs:string*) as xs:node**
 
 **sdb:create-path-index($doc as xs:node) as xs:node**
 
 **Example: TODO**
 
-###Scan indexes.
+### Scan indexes.
 ** TODO: **
 
 **Example: scan-cas-index($doc, sdb:find-cas-index($doc, 'xs:string', '//@*'), 'bar', true(), 0, ())**
@@ -133,8 +133,8 @@ Scans a content-and-structure (CAS) index TODO.
 
 Scans the path index with the ID 0 for all log-paths.
 
-#Temporal axis
-##Example
+# Temporal axis
+## Example
 doc('mydoc.xml')/log/all-time::*
 List of temporal axis:
 * future::
