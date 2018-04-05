@@ -1,33 +1,6 @@
 Some API examples:
 
 ```java
-final Path file = Paths.get("db");
-final DatabaseConfiguration config = new DatabaseConfiguration(file);
-    if (Files.exists(file)) {
-      Databases.truncateDatabase(config);
-    }
-    Databases.createDatabase(config);
-
-    try (final Database database = Databases.openDatabase(file)) {
-      database.createResource(new ResourceConfiguration.Builder("resource", config).build());
-
-      try (
-          final ResourceManager resource = database.getResourceManager(
-              new ResourceManagerConfiguration.Builder("resource").build());
-          final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
-        wtx.insertSubtreeAsFirstChild(XMLShredder.createFileReader(LOCATION.resolve("input.xml")));
-        wtx.moveTo(2);
-        wtx.moveSubtreeToFirstChild(4).commit();
-
-        final OutputStream out = new ByteArrayOutputStream();
-        new XMLSerializer.XMLSerializerBuilder(resource, out).prettyPrint().build().call();
-
-        System.out.println(out);
-      }
-    } catch (final SirixException | IOException | XMLStreamException e) {
-      // LOG or do anything, the database is closed properly.
-    }
-
 // Create database configuration.
 final Path file = Paths.get("db");
 final DatabaseConfiguration dbConfig = new DatabaseConfiguration(file);
