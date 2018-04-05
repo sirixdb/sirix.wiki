@@ -1,24 +1,52 @@
 Some API examples:
 
 ```java
-// Create database configuration.`
-final DatabaseConfiguration dbConfig = new DatabaseConfiguration(new File(pathToDatabaseDir));
+final Path file = Paths.get("db");
+final DatabaseConfiguration config = new DatabaseConfiguration(file);
+    if (Files.exists(file)) {
+      Databases.truncateDatabase(config);
+    }
+    Databases.createDatabase(config);
+
+    try (final Database database = Databases.openDatabase(file)) {
+      database.createResource(new ResourceConfiguration.Builder("resource", config).build());
+
+      try (
+          final ResourceManager resource = database.getResourceManager(
+              new ResourceManagerConfiguration.Builder("resource").build());
+          final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
+        wtx.insertSubtreeAsFirstChild(XMLShredder.createFileReader(LOCATION.resolve("input.xml")));
+        wtx.moveTo(2);
+        wtx.moveSubtreeToFirstChild(4).commit();
+
+        final OutputStream out = new ByteArrayOutputStream();
+        new XMLSerializer.XMLSerializerBuilder(resource, out).prettyPrint().build().call();
+
+        System.out.println(out);
+      }
+    } catch (final SirixException | IOException | XMLStreamException e) {
+      // LOG or do anything, the database is closed properly.
+    }
+
+// Create database configuration.
+final Path file = Paths.get("db");
+final DatabaseConfiguration dbConfig = new DatabaseConfiguration(file);
 
 // Create a new lightweight database structure.
 Databases.createDatabase(dbConfig);
 
 // Open the database.
-try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
-
+try (final Database database = Databases.openDatabase(file)) {
   // Create a first resource without text-value compression but with DeweyIDs.
   database.createResource(ResourceConfiguration.builder("shredded", dbConfig).useTextCompression(false).useDeweyIDs(true).build());
 
-  // Open a new session on the created resource.
-  final SessionConfiguration sessionConfig = new SessionConfiguration.Builder("shredded").build();
-  try (final Session session = database.getSession(sessionConfig);) {
-    // Open only write transaction on the resource (transaction provides a cursor for navigation
-    // through moveToX-methods).
-    try (final NodeWriteTrx wtx = session.beginNodeWriteTrx()) {
+    try (
+        // Open a resource manager.
+        final ResourceManager resource = database.getResourceManager(
+            new ResourceManagerConfiguration.Builder("resource").build());
+        // Open only write transaction on the resource (transaction provides a cursor for navigation
+        // through moveToX-methods).
+        final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
       // Import an XML document.
       wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
 
@@ -31,7 +59,7 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
       // Executes a modification visitor for each descendant node.
       for (final long nodeKey :
         DescendantAxis.builder(wtx).includeSelf().visitor(
-          Optional.<Visitor> of(new ModificationVisitor(wtx, wtx.getNodeKey()))).build()) {
+          Optional.of(new ModificationVisitor(wtx, wtx.getNodeKey()))).build()) {
         ...
       }
 
@@ -56,10 +84,14 @@ try (final Database database = Databases.openDatabase(dbConfig.getFile());) {
 
       // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
       try (final NodeReadTrx rtx = session.beginNodeReadTrx(0);) {
-        // moveToX-methods return true, if the transaction-cursor can be moved, false otherwise.
+        // moveToX-methods returns either Moved or NotMoved whereas you can query if it has been moved or not, for instance via
         rtx.moveToFirstChild();
-        rtx.moveToFirstChild();
-        rtx.moveToRightSibling();
+
+        if (rtx.moveToFirstChild().hasMoved())
+          // Do something.
+
+        // A fluent call would be if you know a node has a right sibling and there's a first child of the right sibling.
+        rtx.moveToRightSibling().get().moveToFirstChild().get();
 
         // Can be tested before.
         if (rtx.hasRightSibling()) {
@@ -131,9 +163,9 @@ Or write it to string:
 ```java
 ByteArrayOutputStream baos = new ByteArrayOutputStream();
 PrintStream writer = new PrintStream(baos);
-final XMLSerializer serializer = XMLSerializer.newBuilder(session, writer).prettyPrint().build();
+final XMLSerializer serializer = XMLSerializer.newBuilder(resMgr, writer).prettyPrint().build();
 serializer.call();
-String content = baos.toString("UTF8");
+String content = baos.toString(StandardCharsets.UTF8);
 ```
 
 Note that we aim to support all the Guava flavor. Just imagine how nice the following is:
@@ -149,15 +181,14 @@ To update a resource with algorithmically found differences between two tree-str
 
 ```java
 // Old Sirix resource to update.
-final File resOldRev = new File(args[0]);
+final Path resOldRev = Paths.get(args[0]);
 
 // XML document which should be imported as the new revision.
-final File resNewRev = new File(args[1]);
+final Path resNewRev = Paths.get(args[1]);
 
 // Determine and import differences between the sirix resource and the
 // provided XML document.
-final FMSEImport fmse = new FMSEImport();
-fmse.dataImport(resOldRev, resNewRev);
+FMSEImport.dataImport(resOldRev, resNewRev);
 ```
 
 Method chaining for insertions:
@@ -177,7 +208,7 @@ Similarly moveToX()-methods are usable:
 wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
 ```
 
-A whole bunch of axis is usable (all XPath axis and a few more):
+A whole bunch of axis are usable (all XPath axis and a few more):
 
 ```java
 // Simple postorder-axis which iterates in postorder through a (sub)tree.
@@ -249,6 +280,4 @@ public enum VisitResult {
 }
 ```
 
-
-
-Temporal axis to navigate in time will be available in the next few days (for instance to iterate over all future revisions, all past revisions, the last revision, the first revision, a specific revision, the previous revision, the next revision...)
+Temporal axis to navigate not only in space, but also in time are also available (for instance to iterate over all future revisions, all past revisions, the last revision, the first revision, a specific revision, the previous revision, the next revision...)
