@@ -13,13 +13,13 @@ try (final Database database = Databases.openDatabase(file)) {
   // Create a first resource without text-value compression but with DeweyIDs.
   database.createResource(ResourceConfiguration.builder("shredded", dbConfig).useTextCompression(false).useDeweyIDs(true).build());
 
-    try (
-        // Open a resource manager.
-        final ResourceManager resource = database.getResourceManager(
-            new ResourceManagerConfiguration.Builder("resource").build());
-        // Open only write transaction on the resource (transaction provides a cursor for navigation
-        // through moveToX-methods).
-        final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
+  try (
+    // Open a resource manager.
+    final ResourceManager resource = database.getResourceManager(
+        new ResourceManagerConfiguration.Builder("resource").build());
+    // Open only write transaction on the resource (transaction provides a cursor for navigation
+    // through moveToX-methods).
+    final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
       // Import an XML document.
       wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
 
