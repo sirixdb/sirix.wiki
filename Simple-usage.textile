@@ -56,7 +56,7 @@ try (final Database database = Databases.openDatabase(file)) {
       }
 
       // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
-      try (final NodeReadTrx rtx = session.beginNodeReadTrx(0);) {
+      try (final NodeReadTrx rtx = resource.beginNodeReadTrx(0);) {
         // moveToX-methods returns either Moved or NotMoved whereas you can query if it has been moved or not, for instance via
         rtx.moveToFirstChild();
 
@@ -129,7 +129,7 @@ try (final Database database = Databases.openDatabase(file)) {
 ```
 For printing the whole XML document:
 ```java
-final XMLSerializer serializer = XMLSerializer.newBuilder(session, System.out).prettyPrint().build();
+final XMLSerializer serializer = XMLSerializer.newBuilder(resMgr, System.out).prettyPrint().build();
 serializer.call();
 ```
 Or write it to string:
