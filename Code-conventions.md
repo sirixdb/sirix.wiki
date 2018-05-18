@@ -1,1 +1,1 @@
-Using the eclipse code formatting. TODO
+Using the eclipse code formatting (also usable in IntelliJ) [Sirix-Formatter](https://github.com/sirixdb/sirix/blob/master/eclipse/sirix-formatter.xml).
