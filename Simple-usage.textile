@@ -15,11 +15,10 @@ try (final Database database = Databases.openDatabase(file)) {
 
   try (
     // Open a resource manager.
-    final ResourceManager resource = database.getResourceManager(
-        new ResourceManagerConfiguration.Builder("resource").build());
+    final ResourceManager manager = database.getResourceManager("resource");
     // Open only write transaction on the resource (transaction provides a cursor for navigation
     // through moveToX-methods).
-    final XdmNodeWriteTrx wtx = resource.beginNodeWriteTrx()) {
+    final XdmNodeWriteTrx wtx = manager.beginNodeWriteTrx()) {
       // Import an XML document.
       wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
 
@@ -129,14 +128,14 @@ try (final Database database = Databases.openDatabase(file)) {
 ```
 For printing the whole XML document:
 ```java
-final XMLSerializer serializer = XMLSerializer.newBuilder(resMgr, System.out).prettyPrint().build();
+final XMLSerializer serializer = XMLSerializer.newBuilder(manager, System.out).prettyPrint().build();
 serializer.call();
 ```
 Or write it to string:
 ```java
 ByteArrayOutputStream baos = new ByteArrayOutputStream();
 PrintStream writer = new PrintStream(baos);
-final XMLSerializer serializer = XMLSerializer.newBuilder(resMgr, writer).prettyPrint().build();
+final XMLSerializer serializer = XMLSerializer.newBuilder(manager, writer).prettyPrint().build();
 serializer.call();
 String content = baos.toString(StandardCharsets.UTF8);
 ```
