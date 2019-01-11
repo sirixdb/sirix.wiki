@@ -31,12 +31,6 @@ On an array the above methods are valid. Once on another node within an array, t
 - `insertObjectAsRightSibling()`
 - `insertArrayAsRightSibling()`
 
-
-
-- `insertString(String)` creates a String node
-- `insertBoolean(boolean)` creates a boolean node
-- `insertNull()` creates a null node
-
 JSONNodeReadTrx:
 
 `moveTo(long)`, `moveToObjectKey(long)`, `moveToObjectValue(long)` 
