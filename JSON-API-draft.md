@@ -36,6 +36,4 @@ Once on another node within an array or on a object-key node, the following meth
 Object-key nodes are stored with a pointer to the next object-key node within an object, otherwise the object-node would grow with the number of object-keys (and we need to copy-on-write the parent). Similar behavior for array-nodes.
 Object-key nodes store a pointer to their first (and maybe only child), the node which has the value. All nodes in general also store the nodeKey/ID of their parent node.
 
-JSONNodeReadTrx:
-
-`moveTo(long)`, `moveToObjectKey(long)`, `moveToObjectValue(long)` 
+JSONNodeReadTrx simply implements our NodeCursor-API, then we get for instance the diffing, the ChildAxis, DescendantAxis... for free: https://github.com/sirixdb/sirix/blob/master/bundles/sirix-core/src/main/java/org/sirix/api/NodeCursor.java
