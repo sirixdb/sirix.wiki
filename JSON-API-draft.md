@@ -1,6 +1,6 @@
 In order to provide JSON-nodes within Sirix we need a node-transaction API similar to the XdmNodeReadTrx/XdmNodeWriteTrx-API for XML.
 
-The JSON-resource is also bootstrapped with a DocumentRootNode.
+The JSON-resource is also bootstrapped with a DocumentRootNode. Object-key nodes are stored with a pointer to the next object-key node within an object, otherwise the object-node would grow with the number of object-keys (and we need to copy-on-write the parent). Similar behavior for array-nodes.
 
 JSONNodeWriteTrx:
 - `insertString(String)` creates a String node and moves the cursor to the created node
