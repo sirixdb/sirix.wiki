@@ -6,19 +6,19 @@ final Path file = Paths.get("db");
 final DatabaseConfiguration dbConfig = new DatabaseConfiguration(file);
 
 // Create a new lightweight database structure.
-Databases.createDatabase(dbConfig);
+Databases.createXdmDatabase(dbConfig);
 
 // Open the database.
-try (final Database database = Databases.openDatabase(file)) {
+try (final Database database = Databases.openXdmDatabase(file)) {
   // Create a first resource without text-value compression but with DeweyIDs.
   database.createResource(ResourceConfiguration.builder("shredded", dbConfig).useTextCompression(false).useDeweyIDs(true).build());
 
   try (
     // Open a resource manager.
-    final ResourceManager manager = database.getResourceManager("resource");
+    final XdmResourceManager manager = database.getResourceManager("resource");
     // Open only write transaction on the resource (transaction provides a cursor for navigation
     // through moveToX-methods).
-    final XdmNodeWriteTrx wtx = manager.beginNodeWriteTrx()) {
+    final XdmNodeTrx wtx = manager.beginNodeTrx()) {
       // Import an XML document.
       wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
 
@@ -55,7 +55,7 @@ try (final Database database = Databases.openDatabase(file)) {
       }
 
       // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
-      try (final NodeReadTrx rtx = resource.beginNodeReadTrx(0);) {
+      try (final NodeReadOnlyTrx rtx = resource.beginNodeReadOnlyTrx(0);) {
         // moveToX-methods returns either Moved or NotMoved whereas you can query if it has been moved or not, for instance via
         rtx.moveToFirstChild();
 
