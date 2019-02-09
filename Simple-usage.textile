@@ -153,10 +153,10 @@ To update a resource with algorithmically found differences between two tree-str
 
 ```java
 // Old Sirix resource to update.
-final Path resOldRev = Paths.get(args[0]);
+final var resOldRev = Paths.get(args[0]);
 
 // XML document which should be imported as the new revision.
-final Path resNewRev = Paths.get(args[1]);
+final var resNewRev = Paths.get(args[1]);
 
 // Determine and import differences between the sirix resource and the
 // provided XML document.
@@ -177,14 +177,14 @@ Similarly moveToX()-methods are usable:
 
 ```java
 // Get returns the transaction cursor currently used. However in this case the caller must be sure that a right sibling of the node denoted by node-key 15 and his right sibling and the right sibling's first child exists.
-wtx.moveTo(15).get().moveToRightSibling().get().moveToFirstChild().get().insertCommentAsFirstChild("foo");
+wtx.moveTo(15).getNodeCursor().moveToRightSibling().getNodeCursor().moveToFirstChild().getNodeCursor().insertCommentAsFirstChild("foo");
 ```
 
 A whole bunch of axis are usable (all XPath axis and a few more):
 
 ```java
 // Simple postorder-axis which iterates in postorder through a (sub)tree.
-final Axis axis = new PostOrderAxis(rtx); 
+final var axis = new PostOrderAxis<XdmNodeReadOnlyTrx>(rtx); 
 while (axis.hasNext()) {
   // Unique node identifier (nodeKey) however not needed here.
   final long nodeKey = axis.next();
