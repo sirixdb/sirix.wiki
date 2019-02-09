@@ -11,7 +11,7 @@ Databases.createXdmDatabase(dbConfig);
 // Open the database.
 try (final Database database = Databases.openXdmDatabase(file)) {
   // Create a first resource without text-value compression but with DeweyIDs.
-  database.createResource(ResourceConfiguration.builder("shredded", dbConfig).useTextCompression(false).useDeweyIDs(true).build());
+  database.createResource(ResourceConfiguration.builder("shredded").useTextCompression(false).useDeweyIDs(true).build());
 
   try (
     // Open a resource manager.
@@ -20,7 +20,7 @@ try (final Database database = Databases.openXdmDatabase(file)) {
     // through moveToX-methods).
     final XdmNodeTrx wtx = manager.beginNodeTrx()) {
       // Import an XML document.
-      wtx.insertSubtree(XMLShredder.createFileReader(xml), Insert.ASFIRSTCHILD);
+      wtx.insertSubtree(XmlShredder.createFileReader(xml), Insert.AS_FIRST_CHILD);
 
       // Commit and persist the changes.
       wtx.commit();
@@ -55,7 +55,7 @@ try (final Database database = Databases.openXdmDatabase(file)) {
       }
 
       // Begin a reading transaction on revision 0 concurrently to the write-transaction on revision 1 (the very first commited revision).
-      try (final NodeReadOnlyTrx rtx = resource.beginNodeReadOnlyTrx(0);) {
+      try (final var rtx = resource.beginNodeReadOnlyTrx(0);) {
         // moveToX-methods returns either Moved or NotMoved whereas you can query if it has been moved or not, for instance via
         rtx.moveToFirstChild();
 
@@ -128,14 +128,14 @@ try (final Database database = Databases.openXdmDatabase(file)) {
 ```
 For printing the whole XML document:
 ```java
-final XMLSerializer serializer = XMLSerializer.newBuilder(manager, System.out).prettyPrint().build();
+final var serializer = XmlSerializer.newBuilder(manager, System.out).prettyPrint().build();
 serializer.call();
 ```
 Or write it to string:
 ```java
 ByteArrayOutputStream baos = new ByteArrayOutputStream();
 PrintStream writer = new PrintStream(baos);
-final XMLSerializer serializer = XMLSerializer.newBuilder(manager, writer).prettyPrint().build();
+final XmlSerializer serializer = XmlSerializer.newBuilder(manager, writer).prettyPrint().build();
 serializer.call();
 String content = baos.toString(StandardCharsets.UTF8);
 ```
@@ -160,7 +160,7 @@ final Path resNewRev = Paths.get(args[1]);
 
 // Determine and import differences between the sirix resource and the
 // provided XML document.
-FMSEImport.dataImport(resOldRev, resNewRev);
+FMSEImport.xdmDataImport(resOldRev, resNewRev);
 ```
 
 Method chaining for insertions:
@@ -201,8 +201,8 @@ or more elegantly:
 
 ```java
 // Iterate and use a visitor implementation to describe the behavior for the individual node types.
-final Visitor visitor = new MyVisitor(rtx);
-final Axis axis = new PostOrderAxis(rtx); 
+final var visitor = new MyVisitor(rtx);
+final var axis = new PostOrderAxis<XdmNodeReadOnlyTrx>(rtx); 
 while (axis.hasNext()) {
   axis.next();
   rtx.acceptVisitor(visitor);
@@ -212,7 +212,7 @@ while (axis.hasNext()) {
 or with the foreach-loop:
 ```java
 // Iterate and use a visitor implementation to describe the behavior for the individual node types.
-final Visitor visitor = new MyVisitor(rtx);
+final var visitor = new MyVisitor(rtx);
 for (final long nodeKey : new PostOrderAxis(rtx)) {
   rtx.acceptVisitor(visitor);
 }
@@ -222,7 +222,7 @@ Furthermore a special filter-axis is provided:
 
 ``` 
 // Filter by name (first argument is the axis, next arguments are filters (which implement org.sirix.axis.filter.Filter).
-for (final Axis axis = new FilterAxis(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
+for (final var axis = new FilterAxis<XdmNodeReadOnlyTrx>(new VisitorDescendantAxis.Builder(rtx).includeSelf().visitor(Optional.of(visitor)).build(), new NameFilter(rtx, "foobar")); axis.hasNext();) {
   axis.next();
 }
 ```
